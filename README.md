@@ -14,7 +14,7 @@ It also adds a short set of rules so agents know which tool to pick and don't ch
 ## Before you start
 
 - A Mac on macOS 14 or newer
-- Access to the MediaMaxxing GitHub organization, and GitHub signed in on this Mac (`brew install gh`, then `gh auth login`)
+- An invite to this repo, and GitHub signed in on this Mac (`brew install gh`, then `gh auth login`)
 - [Claude Code](https://claude.com/claude-code), Codex, or both
 - Chrome, or another Chrome-based browser
 - [Node.js](https://nodejs.org)
@@ -22,7 +22,7 @@ It also adds a short set of rules so agents know which tool to pick and don't ch
 ## Install
 
 ```bash
-git clone https://github.com/mediamaxxing/claude-bot.git ~/claude-bot
+git clone https://github.com/lrendina/claude-bot.git ~/claude-bot
 cd ~/claude-bot && ./install.sh
 ```
 
@@ -44,7 +44,7 @@ Use `./install.sh --dry-run` to see what it would change first. Add `--with-ardi
 
 browse and cua-driver act **as you**, with your logins.
 
-- The rules tell agents to only read on live sites unless you ask for a change. They are instructions, not a lock, so watch anything that touches money, creators or brands.
+- The rules tell agents to only read on live sites unless you ask for a change. They are instructions, not a lock, so watch anything that touches money or customer data.
 - Keep banking and personal accounts in a separate browser profile without the extension.
 - Never share a pairing code.
 - cua-driver sends anonymous usage stats by default. To stop that: `cua-driver telemetry disable`.
