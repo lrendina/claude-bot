@@ -14,6 +14,7 @@ It also adds a short set of rules so agents know which tool to pick and don't ch
 ## Before you start
 
 - A Mac on macOS 14 or newer
+- Access to the MediaMaxxing GitHub organization, and GitHub signed in on this Mac (`brew install gh`, then `gh auth login`)
 - [Claude Code](https://claude.com/claude-code), Codex, or both
 - Chrome, or another Chrome-based browser
 - [Node.js](https://nodejs.org)
