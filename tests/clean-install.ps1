@@ -37,14 +37,13 @@ if (@($out -match 'already installed').Count -ne 2) { throw 'second run reinstal
 if ((Get-FileHash $rules).Hash -ne $before) { throw 'second run changed the rules' }
 Get-Content (Join-Path $env:USERPROFILE '.codex\config.toml')
 Run 'doctor.ps1 -Full' 3   # informational: the self-test needs a real desktop
-# What happens if someone declines the Windows prompt?
-foreach ($step in 'autostart status', 'autostart disable', 'stop', 'status', 'autostart status', 'test', 'call get_screen_size', 'status') {
-    $o = Join-Path $env:RUNNER_TEMP 'cua.txt'
-    $exe = Join-Path $env:LOCALAPPDATA 'Programs\Cua\cua-driver\bin\cua-driver.exe'
-    $p = Start-Process $exe $step -NoNewWindow -PassThru -RedirectStandardOutput $o -RedirectStandardError "$o.err"
-    $null = $p.Handle; $null = $p.WaitForExit(60000)
-    Write-Host "PROBE [$step] exit $($p.ExitCode): $((Get-Content $o, "$o.err") -join ' | ')"
-}
+# As if someone declined the Windows prompt: the checkup must notice, the installer must repair it.
+$exe = Join-Path $env:LOCALAPPDATA 'Programs\Cua\cua-driver\bin\cua-driver.exe'
+foreach ($step in 'autostart disable', 'stop') { (Start-Process $exe $step -NoNewWindow -PassThru).WaitForExit() }
+Run 'doctor.ps1' 3
+if (-not ($out -match 'FIX   cua-driver helper running')) { throw 'checkup missed that the helper is off' }
+Run 'install.ps1' 4
+Assert-OnlyPairing
 Run 'uninstall.ps1' 2
 if ($code -ne 0 -or (Select-String -Quiet 'claude-bot' $rules)) { throw 'removal left the rules behind' }
 Run 'doctor.ps1' 2

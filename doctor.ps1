@@ -15,6 +15,7 @@ Write-Host 'Checking your setup'
 $agents = Get-Agents
 Check 'an agent is installed' 'install Claude Code' { $agents }
 Check 'cua-driver installed' $install { Find-Tool 'cua-driver' }
+Check 'cua-driver helper running' "$install (choose Yes when Windows asks)" { Test-HelperRunning }
 Check 'browse installed' $install { Find-Tool 'browse' }
 Check 'browser paired and open' 'open your browser, or run: browse pair' { Test-BrowserConnected }
 Check 'Node.js installed' 'install from https://nodejs.org' { Find-Tool 'npx' }

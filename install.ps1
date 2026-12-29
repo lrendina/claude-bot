@@ -36,6 +36,18 @@ try {
         Write-Host '  Windows may ask for permission so cua-driver can start when you sign in. Choose Yes.'
         Install-FromVendor 'cua-driver' 'https://cua.ai/driver/install.ps1' @('-NoConnect', '-NoTest')
     }
+    if (Test-HelperRunning) { Ok 'background helper is running' }
+    elseif ($DryRun) { Write-Host '  would start the cua-driver background helper' }
+    else {
+        # Asks Windows for permission if it was declined or removed before.
+        if (-not (Invoke-Tool 'cua-driver' @('autostart', 'kick') -Quiet)) {
+            $null = Invoke-Tool 'cua-driver' @('autostart', 'enable')
+            $null = Invoke-Tool 'cua-driver' @('autostart', 'kick') -Quiet
+        }
+        for ($i = 0; $i -lt 15 -and -not ($up = Test-HelperRunning); $i++) { Start-Sleep 1 }
+        if ($up) { Ok 'background helper is running' }
+        else { Todo 'background helper is off. Re-run this installer and choose Yes when Windows asks' }
+    }
     # Not "cua-driver connect": as of 0.88.2 it can't start agents installed with npm.
     $driver = Find-Tool 'cua-driver'
     if (-not $driver) { $driver = 'cua-driver' }   # dry run before it is installed
@@ -83,8 +95,9 @@ try {
 catch { Write-Host "error: $($_.Exception.Message)" -ForegroundColor Red; exit 1 }
 
 Write-Host ''
+$newWindow = 'Open a new PowerShell window before running browse or cua-driver yourself.'
 if ($DryRun) { Write-Host 'Dry run finished. Nothing was changed.'; exit 0 }
 & (Join-Path $PSScriptRoot 'doctor.ps1')
-if ($LASTEXITCODE -ne 0) { exit 1 }
+if ($LASTEXITCODE -ne 0) { Write-Host $newWindow; exit 1 }
 Write-Host 'Restart Claude Code and Codex, then try: use browse to open example.com and tell me the heading'
 exit 0

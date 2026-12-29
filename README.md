@@ -35,7 +35,7 @@ Use `./install.sh --dry-run` to see what it would change first. Add `--with-ardi
 
 ## Install on Windows
 
-In PowerShell, opened normally (not as administrator):
+Run this yourself in PowerShell, opened normally (not as administrator). Don't have your agent run it, because it needs your clicks:
 
 ```powershell
 git clone https://github.com/lrendina/claude-bot.git $HOME\claude-bot
@@ -45,11 +45,11 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 Three steps need you:
 
-1. **Windows prompt:** choose **Yes** when Windows asks to let cua-driver make changes. It adds a background helper that starts when you sign in and runs with administrator rights. To remove that helper later, run `cua-driver autostart disable`.
+1. **Windows prompt:** choose **Yes** when Windows asks to let cua-driver make changes. It adds a background helper that starts when you sign in and runs with administrator rights. App control doesn't work without it. If you chose No, run the installer again.
 2. **Browser:** when the Chrome Web Store page opens, add the extension and keep the browser open.
 3. **Restart** Claude Code and Codex.
 
-Add `-DryRun` to the last command to see what it would change first.
+Add `-DryRun` to the last command to see what it would change first. Open a new PowerShell window before running any `browse` or `cua-driver` command.
 
 ## Try it
 
@@ -75,6 +75,8 @@ Run `./doctor.sh`. It lists what's wrong and how to fix each item. `./doctor.sh 
 1. Run `browse pair` to get a code. It works once and expires in 10 minutes.
 2. In your browser, open the Extensions menu (puzzle icon), then **browse**, then **Options**.
 3. Click **Pair with a code**, enter it, and click **Connect**.
+
+**Turning off the Windows helper.** Run `cua-driver autostart disable`, then `cua-driver stop`. Your agent can't control desktop apps until you run the installer again.
 
 **The agent can't see the tools.** Quit and reopen Claude Code or Codex.
 

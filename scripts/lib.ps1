@@ -81,6 +81,9 @@ function Test-BrowserConnected {
     catch { return $false }
 }
 
+# On Windows, cua-driver only works while its background helper is running.
+function Test-HelperRunning { Invoke-Tool 'cua-driver' @('status') -Quiet }
+
 # --- Rules block. Everything outside the two marker lines is left as it was. ---
 
 function Read-RulesFile([string]$Path) {
