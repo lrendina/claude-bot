@@ -10,7 +10,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: tests/run.sh
       - run: npm install -g @anthropic-ai/claude-code @openai/codex
       - name: Install for real
@@ -33,34 +33,8 @@ jobs:
       matrix: { shell: [powershell, pwsh] }
     defaults: { run: { shell: "${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File {0}" } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: ./tests/rules.ps1
       - run: npm.cmd install -g '@anthropic-ai/claude-code' '@openai/codex'
-      - name: Install for real
-        run: |
-          $sh = (Get-Process -Id $PID).Path
-          & $sh -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
-          if ($LASTEXITCODE -or (Test-Path ~/.local/bin/browse.exe)) { throw 'dry run' }
-          $out = & $sh -NoProfile -ExecutionPolicy Bypass -File install.ps1
-          $out
-          $bad = $out | Where-Object { $_ -match 'FIX |^error|  todo' -and $_ -notmatch 'browser (paired|not paired)' }
-          if ($bad) { throw "unexpected problems: $bad" }
-          if (-not ($out -match 'ok    Codex has the rules')) { throw 'doctor did not finish' }
-      - name: Second run and self-test
-        run: |
-          $sh = (Get-Process -Id $PID).Path
-          $before = (Get-FileHash ~/.claude/CLAUDE.md).Hash
-          $out = & $sh -NoProfile -ExecutionPolicy Bypass -File install.ps1
-          if ((Get-FileHash ~/.claude/CLAUDE.md).Hash -ne $before) { throw 'rules changed' }
-          if (($out -match 'already installed').Count -ne 2) { $out; throw 'reinstalled something' }
-          Get-Content ~/.codex/config.toml
-          cua-driver.exe autostart status
-          cua-driver.exe test
-          exit 0
-      - name: Remove
-        run: |
-          $sh = (Get-Process -Id $PID).Path
-          & $sh -NoProfile -ExecutionPolicy Bypass -File uninstall.ps1
-          if (Select-String -Quiet claude-bot ~/.claude/CLAUDE.md) { throw 'rules left behind' }
-          Push-Location ~; claude.cmd mcp get browse; if ($LASTEXITCODE -eq 0) { throw 'still connected' }
-          exit 0
+      - run: ./tests/clean-install.ps1
+        timeout-minutes: 15

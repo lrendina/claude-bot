@@ -23,13 +23,34 @@ function Find-Tool([string]$Name) {
     if ($c) { $c.Source }
 }
 
-# Runs a program and returns whether it succeeded. -Quiet hides its output.
+# Runs a program and returns its exit code. Never pipe these tools instead: they
+# leave helpers running (a relay, the browser), which keep a pipe open forever.
+function Start-Tool([string]$Exe, [string[]]$Arguments, [string]$OutFile) {
+    $quoted = $Arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
+    $opts = @{ FilePath = $Exe; ArgumentList = $quoted; NoNewWindow = $true; PassThru = $true }
+    if ($OutFile) { $opts.RedirectStandardOutput = $OutFile; $opts.RedirectStandardError = "$OutFile.err" }
+    $p = Start-Process @opts
+    $null = $p.Handle   # without this, 5.1 loses the exit code
+    $p.WaitForExit()    # Start-Process -Wait would also wait for the helpers
+    $p.ExitCode
+}
+
+# Runs a program and returns what it printed.
+function Read-Tool([string]$Exe, [string[]]$Arguments) {
+    $f = Join-Path ([IO.Path]::GetTempPath()) "claude-bot-$([Guid]::NewGuid().ToString('N')).txt"
+    try {
+        $code = Start-Tool $Exe $Arguments $f
+        @{ Code = $code; Text = [string](Get-Content -LiteralPath $f -Raw -ErrorAction SilentlyContinue) }
+    }
+    finally { Remove-Item -LiteralPath $f, "$f.err" -Force -ErrorAction SilentlyContinue }
+}
+
+# Runs a tool by name and returns whether it succeeded. -Quiet hides its output.
 function Invoke-Tool([string]$Name, [string[]]$Arguments, [switch]$Quiet) {
     $exe = Find-Tool $Name
     if (-not $exe) { return $false }
-    $ErrorActionPreference = 'Continue'   # 5.1 turns stderr text into errors otherwise
-    if ($Quiet) { & $exe @Arguments 2>&1 | Out-Null } else { & $exe @Arguments | Out-Host }
-    return ($LASTEXITCODE -eq 0)
+    if ($Quiet) { return ((Read-Tool $exe $Arguments).Code -eq 0) }
+    (Start-Tool $exe $Arguments) -eq 0
 }
 
 function Get-Agents { @('claude', 'codex' | Where-Object { Find-Tool $_ }) }
@@ -50,8 +71,7 @@ function Test-Registered([string]$Agent, [string]$Server) {
 function Test-BrowserConnected {
     $exe = Find-Tool 'browse'
     if (-not $exe) { return $false }
-    $ErrorActionPreference = 'Continue'
-    try { return [bool]((& $exe status --json 2>$null | Out-String | ConvertFrom-Json).extension.browserConnected) }
+    try { return [bool](((Read-Tool $exe @('status', '--json')).Text | ConvertFrom-Json).extension.browserConnected) }
     catch { return $false }
 }
 

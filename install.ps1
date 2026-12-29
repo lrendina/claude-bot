@@ -17,8 +17,7 @@ function Install-FromVendor([string]$Tool, [string]$Url, [string[]]$Arguments) {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $ProgressPreference = 'SilentlyContinue'
         Invoke-WebRequest -UseBasicParsing $Url -OutFile $f
-        $ErrorActionPreference = 'Continue'
-        & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File $f @Arguments | Out-Host
+        $null = Start-Tool (Get-Process -Id $PID).Path (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $f) + $Arguments)
     }
     finally { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
     if (-not (Find-Tool $Tool)) { throw "the installer from $Url did not install $Tool" }

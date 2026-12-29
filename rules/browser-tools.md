@@ -3,7 +3,7 @@ Pick the tool by the job:
 - **Quick look at a page, a site the user is signed in to, or a deployed preview:** use the `browse`
   MCP. It drives the user's real browser with their logins, in background tabs. Read its skill
   (`skill://browse/SKILL.md`) before the first call. Close the tabs you opened when you finish.
-- **Native desktop apps (Keynote, Finder, Settings, any visual check outside a browser):** use
+- **Native desktop apps (Keynote, Excel, Finder, Settings, any visual check outside a browser):** use
   `cua-driver`. It works in the background, so don't take over the user's mouse or keyboard.
 - **Repeatable or logged-out work (test suites, scripted QA, throwaway sessions):** use the
   Playwright MCP or the repo's own Playwright scripts. It has none of the user's logins.
