@@ -1,4 +1,4 @@
-# Tests the Windows rules block in a temporary folder.
+# Tests the Windows helpers and rules block in a temporary folder.
 . (Join-Path $PSScriptRoot '..\scripts\lib.ps1')
 $dir = Join-Path ([IO.Path]::GetTempPath()) "claude-bot-test-$([Guid]::NewGuid().ToString('N'))"
 $f = Join-Path $dir 'sub\CLAUDE.md'
@@ -30,6 +30,14 @@ try {
     [IO.File]::WriteAllBytes($f, [byte[]](0x63, 0xE9, 0x0A))
     $threw = $false; try { Add-Rules $f } catch { $threw = $true }
     Assert 'refuses a file it would garble' ($threw -and [IO.File]::ReadAllBytes($f).Length -eq 3)
+
+    # Agents installed with npm are .cmd files, often under a user name with a space.
+    $cmd = Join-Path $dir 'Jane Doe\fake.cmd'
+    New-Item -ItemType Directory -Force (Split-Path $cmd) | Out-Null
+    Set-Content -Encoding Ascii $cmd "@echo [%~1][%~2][%~3]`r`n@exit /b 3"
+    $r = Read-Tool $cmd @('mcp', 'C:\Jane Doe\x.exe', '--')
+    Assert 'paths with spaces arrive whole' ($r.Text.Trim() -ceq '[mcp][C:\Jane Doe\x.exe][--]')
+    Assert 'exit codes are kept' ($r.Code -eq 3)
 }
 finally { Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
-'All rules tests passed.'
+'All helper tests passed.'

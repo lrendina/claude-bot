@@ -36,10 +36,16 @@ try {
         Write-Host '  Windows may ask for permission so cua-driver can start when you sign in. Choose Yes.'
         Install-FromVendor 'cua-driver' 'https://cua.ai/driver/install.ps1' @('-NoConnect', '-NoTest')
     }
+    # Not "cua-driver connect": as of 0.88.2 it can't start agents installed with npm.
+    $driver = Find-Tool 'cua-driver'
+    if (-not $driver) { $driver = 'cua-driver' }   # dry run before it is installed
+    $added = $false
     foreach ($a in $agents) {
-        if (Test-Registered $a 'cua-driver') { Ok "connected to $(Get-AgentName $a)" }
-        elseif (-not (Invoke-Step 'cua-driver' @('connect', '--client', $a))) { Todo "could not connect cua-driver to $(Get-AgentName $a)" }
+        if (Test-Registered $a 'cua-driver') { Ok "connected to $(Get-AgentName $a)"; continue }
+        if (Invoke-Step $a (Get-AddArgs $a 'cua-driver' @($driver, 'mcp'))) { $added = $true }
+        else { Todo "could not connect cua-driver to $(Get-AgentName $a)" }
     }
+    if ($added -and -not (Invoke-Step 'cua-driver' @('skills', 'install'))) { Todo 'cua-driver guide not added. Run: cua-driver skills install' }
 
     Write-Host '3/5 Your signed-in browser (browse)'
     if (Find-Tool 'browse') { Ok 'already installed' }
@@ -61,9 +67,7 @@ try {
         foreach ($a in $agents) {
             if (Test-Registered $a 'playwright') { Ok "connected to $(Get-AgentName $a)"; continue }
             # npx is a .cmd file on Windows, so agents have to start it through cmd.
-            $scope = if ($a -eq 'claude') { @('--scope', 'user') } else { @() }
-            $addArgs = @('mcp', 'add') + $scope + @('playwright', '--', 'cmd', '/c', 'npx', '@playwright/mcp@latest', '--headless')
-            if (-not (Invoke-Step $a $addArgs)) { Todo "could not connect Playwright to $(Get-AgentName $a)" }
+            if (-not (Invoke-Step $a (Get-AddArgs $a 'playwright' @('cmd', '/c', 'npx', '@playwright/mcp@latest', '--headless')))) { Todo "could not connect Playwright to $(Get-AgentName $a)" }
         }
     }
     else { Todo 'Node.js is missing. Install it from https://nodejs.org, open a new terminal, then re-run' }

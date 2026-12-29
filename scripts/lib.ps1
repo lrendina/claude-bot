@@ -56,6 +56,12 @@ function Invoke-Tool([string]$Name, [string[]]$Arguments, [switch]$Quiet) {
 function Get-Agents { @('claude', 'codex' | Where-Object { Find-Tool $_ }) }
 function Get-AgentName([string]$Agent) { @{ claude = 'Claude Code'; codex = 'Codex' }[$Agent] }
 
+# The arguments that add an MCP server to an agent for this user.
+function Get-AddArgs([string]$Agent, [string]$Server, [string[]]$Command) {
+    $scope = if ($Agent -eq 'claude') { @('--scope', 'user') } else { @() }
+    @('mcp', 'add') + $scope + @($Server, '--') + $Command
+}
+
 function Get-RulesFile([string]$Agent) {
     if ($Agent -eq 'claude') { return (Join-Path $env:USERPROFILE '.claude\CLAUDE.md') }
     $dir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }

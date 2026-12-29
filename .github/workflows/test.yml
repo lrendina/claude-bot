@@ -34,7 +34,7 @@ jobs:
     defaults: { run: { shell: "${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File {0}" } }
     steps:
       - uses: actions/checkout@v5
-      - run: ./tests/rules.ps1
+      - run: ./tests/helpers.ps1
       - run: npm.cmd install -g '@anthropic-ai/claude-code' '@openai/codex'
       - run: ./tests/clean-install.ps1
         timeout-minutes: 15
