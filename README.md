@@ -80,3 +80,7 @@ browse uninstall
 ## Changing this kit
 
 Edit `rules/browser-tools.md` to change how agents behave; everyone gets it on their next update. Run `tests/run.sh` before pushing. Never commit logins, tokens or pairing codes.
+
+## License
+
+[MIT](LICENSE). The tools it installs are separate projects with their own licenses.
